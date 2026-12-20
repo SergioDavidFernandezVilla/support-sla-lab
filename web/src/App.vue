@@ -28,6 +28,32 @@ const loading = ref(true);
 const message = ref("");
 const error = ref("");
 const draftKey = ref<string | null>(null);
+const identity = ref<{ name: string; roles: string[] } | null>(null);
+const localMode = ref(false);
+const canEdit = computed(() => localMode.value || identity.value?.roles.includes("supervisor"));
+
+async function readIdentity() {
+  try {
+    const response = await fetch("/auth/session", { cache: "no-store" });
+    if (response.status === 404) {
+      localMode.value = true;
+    } else if (response.ok) {
+      identity.value = await response.json() as { name: string; roles: string[] };
+    }
+  } catch {
+    error.value = "Could not read your session.";
+  }
+}
+
+async function signOut() {
+  try {
+    const response = await fetch("/auth/logout", { method: "POST" });
+    if (!response.ok) throw new Error("Sign-out failed.");
+    window.location.assign("/auth/signed-out");
+  } catch {
+    error.value = "Could not sign out of Support Desk.";
+  }
+}
 let selectionId = 0;
 let listId = 0;
 
@@ -119,7 +145,7 @@ async function create() {
 
 async function save() {
   const item = selected.value;
-  if (!item || busy.value) return;
+  if (!item || busy.value || !canEdit.value) return;
   busy.value = true;
   error.value = "";
   message.value = "";
@@ -151,11 +177,17 @@ async function refresh() {
   await Promise.all([load(pageCursor.value), id === undefined ? Promise.resolve() : open(id, true)]);
 }
 
-onMounted(() => load());
+onMounted(() => Promise.all([load(), readIdentity()]));
 </script>
 
 <template>
-  <header class="mast"><span class="mark" aria-hidden="true">+</span><h1>Support Desk</h1></header>
+  <header class="mast">
+    <span class="mark" aria-hidden="true">+</span><h1>Support Desk</h1>
+    <div v-if="identity" class="identity">
+      <span>{{ identity.name }}</span>
+      <button type="button" class="subtle" @click="signOut">Sign out</button>
+    </div>
+  </header>
   <main>
     <div class="alerts">
       <p v-if="error" role="alert">{{ error }}</p>
@@ -208,7 +240,7 @@ onMounted(() => load());
           </div>
           <h2 id="detail-title">{{ selected.title }}</h2>
           <p>Due {{ date(selected.due_at) }}</p>
-          <form @submit.prevent="save">
+          <form v-if="canEdit" @submit.prevent="save">
             <label>Assignee <input v-model.trim="assignee" maxlength="80" placeholder="Unassigned" :disabled="busy"></label>
             <label>Status
               <select v-model="editStatus" :disabled="busy">
@@ -218,6 +250,7 @@ onMounted(() => load());
             </label>
             <button type="submit" :disabled="busy">Save changes</button>
           </form>
+          <p v-if="identity && !canEdit">A supervisor can assign or update this ticket.</p>
           <h3>Activity</h3>
           <ol class="history">
             <li v-for="event in history" :key="event.version">

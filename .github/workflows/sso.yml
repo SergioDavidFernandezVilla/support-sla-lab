@@ -1,0 +1,32 @@
+name: Local SSO integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install playwright==1.66.0
+          python -m playwright install --with-deps chromium
+      - run: docker compose -p supportsso -f compose.yaml -f compose.sso.yml up -d --build --wait --wait-timeout 120
+      - name: Verify both login flows, permissions, restart and browser timing
+        run: |
+          set -o pipefail
+          python bench/sso.py --samples 5 | tee sso-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: support-sla-sso
+          path: sso-results.json
+      - if: failure()
+        run: docker compose -p supportsso -f compose.yaml -f compose.sso.yml logs --tail=100 keycloak gateway
+      - if: always()
+        run: docker compose -p supportsso -f compose.yaml -f compose.sso.yml down

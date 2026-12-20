@@ -35,3 +35,4 @@ small { display: block; color: #49675b; }
 .alerts p { padding: .55rem .7rem; border-radius: .3rem; background: #deeddc; }
 .alerts p[role="alert"] { background: #f5ded3; color: #813821; }
 @media (max-width: 700px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+.identity { margin-left: auto; display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
