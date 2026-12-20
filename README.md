@@ -5,6 +5,14 @@ REST Framework and MySQL store tickets and their versioned history. Vue 3 and
 TypeScript power the queue and edit view. A separate Django worker records
 missed resolution deadlines.
 
+## Enterprise SSO lab
+
+Enable the [Keycloak SSO profile](docs/sso.md) to sign in to Support Desk via
+OpenID Connect and to the companion viewer via SAML 2.0, using a shared IdP
+session. A Node.js and TypeScript gateway enforces support roles. Vitest covers
+the permission rules, and a browser test checks sign-in, permissions and
+recovery.
+
 ## Run locally
 
 ```sh

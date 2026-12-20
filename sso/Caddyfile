@@ -1,0 +1,25 @@
+{
+    auto_https off
+}
+:8080 {
+    handle /auth/* {
+        reverse_proxy gateway:3000
+    }
+    handle /api/* {
+        reverse_proxy gateway:3000
+    }
+    handle {
+        forward_auth gateway:3000 {
+            uri /auth/check
+        }
+        root * /srv
+        file_server
+    }
+}
+:8081 {
+    redir / /saml/ 302
+    handle /saml/* {
+        reverse_proxy gateway:3000
+    }
+    respond 404
+}

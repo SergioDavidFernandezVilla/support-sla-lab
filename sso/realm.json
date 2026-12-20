@@ -1,0 +1,107 @@
+{
+  "realm": "support-sla",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "agent"
+      },
+      {
+        "name": "supervisor"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "agent",
+      "enabled": true,
+      "email": "agent@example.test",
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "Agent",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "agent-local-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "agent"
+      ]
+    },
+    {
+      "username": "supervisor",
+      "enabled": true,
+      "email": "supervisor@example.test",
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "Supervisor",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "supervisor-local-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "supervisor"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "support-portal",
+      "name": "Support Portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:18112/auth/callback"
+      ],
+      "baseUrl": "http://localhost:18112",
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "lab-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "http://localhost:18113/saml/metadata",
+      "name": "SLA Viewer",
+      "enabled": true,
+      "protocol": "saml",
+      "redirectUris": [
+        "http://localhost:18113/saml/acs"
+      ],
+      "baseUrl": "http://localhost:18113/saml/",
+      "attributes": {
+        "saml.assertion.consumer.url.post": "http://localhost:18113/saml/acs",
+        "saml.force.post.binding": "true",
+        "saml.server.signature": "true",
+        "saml.assertion.signature": "true",
+        "saml.client.signature": "false",
+        "saml_force_name_id_format": "true",
+        "saml_name_id_format": "username",
+        "saml.signature.algorithm": "RSA_SHA256"
+      }
+    }
+  ]
+}
