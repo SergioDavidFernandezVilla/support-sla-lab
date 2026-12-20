@@ -1,0 +1,61 @@
+{
+  "identical_http_creates": 100,
+  "tickets_created": 1,
+  "conflicting_create_rejected": true,
+  "concurrent_edits": 16,
+  "committed_edits": 1,
+  "stale_edits_rejected": 15,
+  "sla_jobs_recovered": 50,
+  "sla_events_per_recovered_ticket": 1,
+  "recovery_seconds": 0.669,
+  "runs": [
+    {
+      "vus": 20,
+      "requested_iterations": 600,
+      "iterations": 600,
+      "requests": 1800,
+      "requests_per_second": 284.65247910319897,
+      "error_rate": 0,
+      "p95_ms": {
+        "combined": 134.04819014999995,
+        "create": 149.35714845,
+        "detail": 128.99713354999997,
+        "queue": 100.16598774999993
+      }
+    },
+    {
+      "vus": 20,
+      "requested_iterations": 600,
+      "iterations": 600,
+      "requests": 1800,
+      "requests_per_second": 280.47857357188855,
+      "error_rate": 0,
+      "p95_ms": {
+        "combined": 128.3379723,
+        "create": 139.50244145000002,
+        "detail": 125.14154909999996,
+        "queue": 100.38432459999999
+      }
+    },
+    {
+      "vus": 20,
+      "requested_iterations": 600,
+      "iterations": 600,
+      "requests": 1800,
+      "requests_per_second": 304.0627894390057,
+      "error_rate": 0,
+      "p95_ms": {
+        "combined": 117.36307814999999,
+        "create": 131.21403969999997,
+        "detail": 116.40744759999995,
+        "queue": 93.75707044999997
+      }
+    }
+  ],
+  "median_p95_ms": {
+    "combined": 128.338,
+    "create": 139.502,
+    "detail": 125.142,
+    "queue": 100.166
+  }
+}

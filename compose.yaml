@@ -1,0 +1,62 @@
+x-env: &app-env
+  MYSQL_DATABASE: sla
+  MYSQL_USER: sla
+  MYSQL_PASSWORD: sla-local
+  DJANGO_SECRET_KEY: local-lab-placeholder-key-for-django
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      <<: *app-env
+      MYSQL_ROOT_PASSWORD: root-local
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build: ./api
+    image: support-sla-api:local
+    environment: *app-env
+    command: ["python", "-m", "django", "migrate", "--noinput"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+  api:
+    pull_policy: never
+    image: support-sla-api:local
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  worker:
+    pull_policy: never
+    image: support-sla-api:local
+    environment: *app-env
+    command: ["python", "-m", "django", "sla_worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:18112:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+  k6:
+    image: grafana/k6:1.0.0
+    profiles: ["bench"]
+    volumes:
+      - ./bench/load.js:/bench/load.js:ro
+    environment:
+      BASE_URL: http://web:8080
+volumes:
+  mysql-data:
