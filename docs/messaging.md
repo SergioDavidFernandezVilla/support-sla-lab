@@ -31,7 +31,7 @@ Runtime services bind to loopback or remain inside the Compose network.
 A supervisor can access any thread. An agent can access a thread if their
 Keycloak subject owns the ticket or their username is the current assignee.
 An older ticket without an owner is still available to its assignee and
-supervisors. The gateway uses the existing portal session, checks the origin
+supervisors. A retry of a legacy ticket creation does not assign it an owner. The gateway uses the existing portal session, checks the origin
 on both transports, and passes an identity to a Django route reachable only
 inside the lab network. Django evaluates the ticket permissions on every read
 and on each write. Removing an agent's assignment can revoke a live thread.

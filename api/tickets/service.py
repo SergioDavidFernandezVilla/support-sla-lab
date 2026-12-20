@@ -29,7 +29,8 @@ def create(key, title, sla_seconds, created_by=""):
     )
     if inserted:
         record(ticket, "created", now)
-    elif (ticket.title, ticket.sla_seconds, ticket.created_by) != (title, sla_seconds, created_by):
+    elif ((ticket.title, ticket.sla_seconds) != (title, sla_seconds)
+          or (ticket.created_by and ticket.created_by != created_by)):
         raise Conflict("This idempotency key belongs to a different request.", ticket)
     return ticket, inserted
 
