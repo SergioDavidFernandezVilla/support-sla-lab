@@ -1,0 +1,28 @@
+name: Portal integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose -p supportsla up -d --build --wait --wait-timeout 120
+      - run: docker compose -p supportsla exec -T api python -m django makemigrations --check --dry-run
+      - name: Duplicate and conflict checks, recovery and k6 smoke load
+        run: |
+          set -o pipefail
+          python3 bench/run.py --runs 1 --iterations 120 --vus 10 | tee results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: support-sla-results
+          path: results.json
+      - if: failure()
+        run: docker compose -p supportsla logs --tail=100
+      - if: always()
+        run: docker compose -p supportsla down
