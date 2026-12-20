@@ -13,6 +13,7 @@ class Ticket(models.Model):
     sla_seconds = models.PositiveIntegerField()
     status = models.CharField(max_length=16, choices=Status, default=Status.OPEN)
     assignee = models.CharField(max_length=80, blank=True)
+    created_by = models.CharField(max_length=255, blank=True, default="")
     version = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField()
     due_at = models.DateTimeField()
@@ -33,3 +34,17 @@ class Event(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["ticket", "version"], name="one_event_per_version")]
+
+class TicketMessage(models.Model):
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE)
+    request_id = models.UUIDField()
+    author_id = models.CharField(max_length=255)
+    author = models.CharField(max_length=255)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["ticket", "author_id", "request_id"], name="once_per_message_request",
+        )]
+        indexes = [models.Index(fields=["ticket", "id"], name="message_cursor_idx")]

@@ -63,7 +63,7 @@ def tickets(request):
     payload = TicketInput(data=request.data)
     payload.is_valid(raise_exception=True)
     try:
-        created, inserted = service.create(key=key, **payload.validated_data)
+        created, inserted = service.create(key=key, created_by=request.headers.get("X-Portal-Subject", "")[:255], **payload.validated_data)
     except service.Conflict as exc:
         return conflict(exc)
     return Response(TicketOutput(created).data, status=201 if inserted else 200)

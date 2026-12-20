@@ -2,6 +2,9 @@
     auto_https off
 }
 :8080 {
+    handle /graphql {
+        reverse_proxy gateway:3000
+    }
     handle /auth/* {
         reverse_proxy gateway:3000
     }

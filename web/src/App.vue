@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import MessageThread from "./MessageThread.vue";
 
 type Status = "open" | "in_progress" | "resolved";
 type Ticket = {
@@ -251,6 +252,7 @@ onMounted(() => Promise.all([load(), readIdentity()]));
             <button type="submit" :disabled="busy">Save changes</button>
           </form>
           <p v-if="identity && !canEdit">A supervisor can assign or update this ticket.</p>
+          <MessageThread v-if="identity" :key="selected.id" :ticket-id="selected.id" />
           <h3>Activity</h3>
           <ol class="history">
             <li v-for="event in history" :key="event.version">

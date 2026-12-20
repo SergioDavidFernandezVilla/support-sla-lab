@@ -49,6 +49,24 @@
       "realmRoles": [
         "supervisor"
       ]
+    },
+    {
+      "username": "observer",
+      "enabled": true,
+      "email": "observer@example.test",
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "Observer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "observer-local-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "agent"
+      ]
     }
   ],
   "clients": [
