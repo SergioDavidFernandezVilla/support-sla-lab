@@ -1,0 +1,15 @@
+{
+  "integration_tests": 3,
+  "concurrent_revoke_requests": 12,
+  "state_changes": 1,
+  "idempotent_retries": 11,
+  "denied_after_revocation": [
+    "issued token",
+    "new token"
+  ],
+  "same_token_allowed_after_restore": true,
+  "tenant_scoped_audit": true,
+  "database_audit_insert_only": true,
+  "consecutive_passes_on_same_database": 2,
+  "environment": "Local Docker, Keycloak 26.6 and PostgreSQL 17"
+}

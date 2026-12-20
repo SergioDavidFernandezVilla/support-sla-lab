@@ -13,6 +13,12 @@ session. A Node.js and TypeScript gateway enforces support roles. Vitest covers
 the permission rules, and a browser test checks sign-in, permissions and
 recovery.
 
+## Local IAM lab
+
+Use the [IAM lab](docs/iam.md) to verify tenant-scoped service credentials,
+permission revocation, and PostgreSQL audit events with Keycloak,
+Node.js, TypeScript, and Vitest.
+
 ## Private ticket messaging
 
 The SSO portal includes a private GraphQL and WebSocket thread on each ticket.
