@@ -1,0 +1,32 @@
+name: Local IAM integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  iam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: sso/gateway/package-lock.json
+      - run: npm ci --prefix sso/gateway
+      - run: docker compose -p supportiam -f compose.yaml -f compose.sso.yml -f compose.iam.yml up -d --build --wait --wait-timeout 150 iam
+      - name: Verify tenant permissions, revocation and audit
+        env:
+          IAM_TEST: '1'
+        run: npm --prefix sso/gateway run test -- src/iam.test.ts
+      - name: Verify append-only database privileges
+        run: |
+          result=$(docker compose -p supportiam -f compose.yaml -f compose.sso.yml -f compose.iam.yml exec -T iam-db psql -U iam_owner -d support_iam -Atc "SELECT has_table_privilege('iam_runtime','iam_audit','UPDATE,DELETE,TRUNCATE'), has_column_privilege('iam_runtime','iam_audit','reason','INSERT')")
+          test "$result" = 'f|t'
+      - if: failure()
+        run: docker compose -p supportiam -f compose.yaml -f compose.sso.yml -f compose.iam.yml logs --tail=100 iam keycloak iam-db
+      - if: always()
+        run: docker compose -p supportiam -f compose.yaml -f compose.sso.yml -f compose.iam.yml down

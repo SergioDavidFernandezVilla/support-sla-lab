@@ -1,0 +1,40 @@
+services:
+  keycloak:
+    volumes:
+      - ./iam/realm.json:/opt/keycloak/data/import/iam.json:ro
+  iam-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: support_iam
+      POSTGRES_USER: iam_owner
+      POSTGRES_PASSWORD: iam-owner-local
+    volumes:
+      - iam-data:/var/lib/postgresql/data
+      - ./iam/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "iam_owner", "-d", "support_iam"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  iam:
+    build: ./sso/gateway
+    command: ["node", "dist/iam-server.js"]
+    environment:
+      IAM_ISSUER: http://localhost:18114/realms/support-iam
+      IAM_KEYCLOAK: http://keycloak:8080/realms/support-iam
+      IAM_INTROSPECTION_SECRET: iam-api-local-only
+      IAM_DATABASE_URL: postgres://iam_runtime:iam-runtime-local@iam-db:5432/support_iam
+    ports:
+      - "127.0.0.1:18115:3100"
+    depends_on:
+      iam-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+volumes:
+  iam-data:
