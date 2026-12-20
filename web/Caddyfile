@@ -3,7 +3,9 @@
 }
 :8080 {
     handle /api/* {
-        reverse_proxy api:8000
+        reverse_proxy api:8000 {
+            header_up -X-Portal-Subject
+        }
     }
     handle {
         root * /srv

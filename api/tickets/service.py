@@ -20,16 +20,16 @@ def record(ticket, kind, now):
 
 
 @transaction.atomic
-def create(key, title, sla_seconds):
+def create(key, title, sla_seconds, created_by=""):
     now = timezone.now()
     ticket, inserted = Ticket.objects.get_or_create(
         idempotency_key=key,
-        defaults=dict(title=title, sla_seconds=sla_seconds, created_at=now,
+        defaults=dict(title=title, sla_seconds=sla_seconds, created_at=now, created_by=created_by,
                       due_at=now + timedelta(seconds=sla_seconds)),
     )
     if inserted:
         record(ticket, "created", now)
-    elif (ticket.title, ticket.sla_seconds) != (title, sla_seconds):
+    elif (ticket.title, ticket.sla_seconds, ticket.created_by) != (title, sla_seconds, created_by):
         raise Conflict("This idempotency key belongs to a different request.", ticket)
     return ticket, inserted
 

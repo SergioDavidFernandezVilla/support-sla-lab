@@ -13,6 +13,12 @@ session. A Node.js and TypeScript gateway enforces support roles. Vitest covers
 the permission rules, and a browser test checks sign-in, permissions and
 recovery.
 
+## Private ticket messaging
+
+The SSO portal includes a private GraphQL and WebSocket thread on each ticket.
+See the [messaging and verification guide](docs/messaging.md) for local
+deployment, delivery metrics, reconnect behavior and accessibility checks.
+
 ## Run locally
 
 ```sh

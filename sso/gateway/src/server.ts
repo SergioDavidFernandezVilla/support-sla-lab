@@ -1,10 +1,12 @@
+import { createServer } from "node:http";
+import { mountMessaging, type Principal } from "./messaging.js";
 import { randomBytes } from "node:crypto";
 import express, { type Request, type Response } from "express";
 import session, { type Session } from "express-session";
 import * as oidc from "openid-client";
 import { SAML, ValidateInResponseTo } from "@node-saml/node-saml";
 import { DOMParser } from "@xmldom/xmldom";
-import { allowed, roles, type Role } from "./policy.js";
+import { allowed, roles } from "./policy.js";
 
 const portal = process.env.PORTAL_ORIGIN ?? "http://localhost:18112";
 const viewer = process.env.VIEWER_ORIGIN ?? "http://localhost:18113";
@@ -19,7 +21,7 @@ declare module "express-session" {
   interface SessionData {
     oidcRequest?: { state: string; nonce: string; verifier: string; created: number };
     samlRequest?: { relay: string; created: number };
-    principal?: { name: string; roles: Role[] };
+    principal?: Principal;
   }
 }
 
@@ -135,7 +137,7 @@ app.get("/auth/callback", async (req, res) => {
     const membership = roles(claims?.roles);
     if (!claims || !membership.length) { res.status(403).send("A support role is required."); return; }
     await rotate(req);
-    req.session.principal = { name: String(claims.preferred_username ?? claims.sub), roles: membership };
+    req.session.principal = { subject: claims.sub, name: String(claims.preferred_username ?? claims.sub), roles: membership };
     await persist(req.session);
     res.redirect("/");
   } catch (error) {
@@ -144,7 +146,7 @@ app.get("/auth/callback", async (req, res) => {
   }
 });
 app.get("/auth/session", (req, res) => {
-  if (req.session.principal) res.json(req.session.principal);
+  if (req.session.principal) res.json({ name: req.session.principal.name, roles: req.session.principal.roles });
   else res.sendStatus(401);
 });
 app.post("/auth/logout", (req, res) => {
@@ -184,7 +186,7 @@ app.post("/saml/acs", express.urlencoded({ extended: false, limit: "48kb" }), as
     const result = await (await saml()).validatePostResponseAsync({ SAMLResponse });
     if (result.loggedOut || !result.profile?.nameID) { res.status(400).send("SAML sign-in was not accepted."); return; }
     await rotate(req);
-    req.session.principal = { name: result.profile.nameID, roles: [] };
+    req.session.principal = { subject: result.profile.nameID, name: result.profile.nameID, roles: [] };
     await persist(req.session);
     res.redirect("/saml/");
   } catch (error) {
@@ -202,6 +204,7 @@ app.use("/api", portalSession, express.json({ limit: "16kb" }), async (req, res)
   const headers: Record<string, string> = { Accept: "application/json" };
   const idempotency = req.get("Idempotency-Key");
   if (idempotency) headers["Idempotency-Key"] = idempotency;
+  if (req.method === "POST") headers["X-Portal-Subject"] = principal.subject;
   if (req.method !== "GET") headers["Content-Type"] = "application/json";
   const response = await fetch(new URL(req.originalUrl, api), {
     method: req.method, headers, body: req.method === "GET" ? undefined : JSON.stringify(req.body ?? {}),
@@ -210,8 +213,11 @@ app.use("/api", portalSession, express.json({ limit: "16kb" }), async (req, res)
   res.status(response.status).type(response.headers.get("Content-Type") ?? "application/json").send(await response.text());
 });
 
+const server = createServer(app);
+mountMessaging(app, server, { portal, api, session: portalSession });
+
 app.use((error: unknown, _req: Request, res: Response, _next: express.NextFunction) => {
   console.error("Gateway operation failed", error instanceof Error ? error.name : "unknown");
   res.status(503).json({ error: "The local identity service or support API is unavailable." });
 });
-app.listen(3000, "0.0.0.0");
+server.listen(3000, "0.0.0.0");

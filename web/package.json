@@ -6,10 +6,12 @@
     "build": "vue-tsc --noEmit && vite build"
   },
   "dependencies": {
+    "graphql-ws": "^6.5.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.4",
+    "axe-core": "^4.14.1",
     "typescript": "~5.8.3",
     "vite": "^6.4.0",
     "vue-tsc": "^3.4.3"

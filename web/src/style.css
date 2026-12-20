@@ -36,3 +36,15 @@ small { display: block; color: #49675b; }
 .alerts p[role="alert"] { background: #f5ded3; color: #813821; }
 @media (max-width: 700px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 .identity { margin-left: auto; display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+
+.thread { margin-top: 1.5rem; }
+.thread-status { color: #405f53; font-size: .88rem; }
+.thread-log { overflow: auto; max-height: 18rem; padding: .6rem .7rem; border: 1px solid #b5c5b9; border-radius: .35rem; background: white; }
+.thread-log ol { list-style: none; padding: 0; margin: 0; }
+.thread-log li + li { border-top: 1px solid #d3ded3; margin-top: .6rem; padding-top: .6rem; }
+.thread-log time { color: #49675b; font-size: .8rem; }
+.thread-log li p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread-compose { display: grid; margin-top: .75rem; gap: .35rem; }
+.thread-compose textarea { width: 100%; resize: vertical; min-height: 4rem; border: 1px solid #91a69a; border-radius: .3rem; padding: .48rem .62rem; color: inherit; font: inherit; }
+.thread-compose button { width: fit-content; }
+.thread-compose button[aria-disabled="true"] { opacity: .75; cursor: not-allowed; }
